@@ -1,0 +1,6 @@
+{
+  "name": "AI 2K27: Learn AI",
+  "description": "Interactive Tamil & English AI learning platform by tutor_manzeerpro featuring 14 deep lessons, AI tool finder, 4-part prompt builder, knowledge quiz, and verifiable completion certificate.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

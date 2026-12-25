@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 2K27: Learn AI — tutor_manzeerpro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans Tamil"', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            display: ['Cinzel', 'Georgia', 'serif'],
+            tamil: ['"Noto Sans Tamil"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              600: '#1A56DB',
+              700: '#1e429f',
+            },
+            navy: {
+              900: '#0b192c',
+              800: '#102442',
+            },
+            gold: {
+              400: '#e2c15a',
+              500: '#c9a227',
+              600: '#a68216',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Exact glowing A↗ App Logo border */
+    .app-logo-border {
+      background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 38%, #a855f7 72%, #ec4899 100%);
+      box-shadow: 0 4px 16px rgba(59, 130, 246, 0.35), 0 0 12px rgba(236, 72, 153, 0.22);
+    }
+
+    /* Luxury archival certificate paper texture */
+    .cert-paper {
+      background-color: #fcfaf4;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(201, 162, 39, 0.05) 0%, transparent 62%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(11, 25, 44, 0.014) 0px,
+          rgba(11, 25, 44, 0.014) 1px,
+          transparent 1px,
+          transparent 14px
+        );
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Print strictly ONLY the landscape A4 certificate */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+      html, body {
+        width: 297mm !important;
+        height: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fcfaf4 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body * {
+        visibility: hidden !important;
+      }
+      #certificate-print-card, #certificate-print-card * {
+        visibility: visible !important;
+      }
+      #certificate-print-card {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans text-slate-900 min-h-screen w-full bg-slate-100 antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[80] max-w-[92vw] px-4 py-2.5 rounded-2xl bg-slate-950 text-white text-xs sm:text-sm font-semibold shadow-2xl border border-gold-500/40 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toast-msg" class="truncate"></span>
+  </div>
+
+  <!-- Simulated Inbox Verification Code Banner -->
+  <div id="email-otp-banner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[90] w-[92vw] max-w-sm rounded-2xl bg-slate-900 text-white shadow-2xl border border-blue-400/60 p-3.5">
+    <div class="flex items-start gap-3">
+      <div class="w-10 h-10 rounded-full bg-brand-600 flex items-center justify-center shrink-0 text-white text-lg font-bold">
+        ✉️
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-blue-200">Inbox • Email Code</span>
+          <button id="btn-close-email-banner" type="button" class="text-blue-200 hover:text-white text-xs font-bold">✕</button>
+        </div>
+        <p class="text-xs text-white/95 mt-0.5 leading-snug">
+          Your <strong>AI 2K27</strong> verification code is
+          <span id="email-banner-otp-code" class="inline-block px-1.5 py-0.5 rounded bg-white/20 font-mono font-extrabold tracking-widest text-amber-200">000000</span>
+        </p>
+        <button id="btn-autofill-email-otp" type="button" class="mt-2 px-3 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-extrabold transition">
+          Tap to Auto-Fill Code
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Email Address Sign-In / Create Account Modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-[75] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-br from-brand-600 via-blue-700 to-navy-900 p-5 text-white relative">
+        <button id="btn-close-login-modal" type="button" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm font-bold transition" title="Close">✕</button>
+        <div class="flex items-center gap-3.5">
+          <div class="w-14 h-14 rounded-2xl app-logo-border p-[2.5px] shrink-0">
+            <div class="w-full h-full rounded-[13px] bg-[#080c14] flex items-center justify-center">
+              <svg viewBox="0 0 64 64" class="w-9 h-9" fill="none">
+                <text x="10" y="45" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="38">A</text>
+                <path d="M39 34L52 21M52 21H42.5M52 21V30.5" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-400/25 border border-blue-300/50 text-[10px] font-bold text-blue-100 uppercase tracking-wider">
+              <span class="w-1.5 h-1.5 rounded-full bg-cyan-300"></span> Email Sign-In
+            </div>
+            <h2 class="text-lg font-extrabold leading-tight mt-1">AI 2K27: Learn AI</h2>
+            <p class="text-[11px] text-blue-100">by <strong>tutor_manzeerpro</strong> • Student Portal</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 pt-4">
+        <div class="grid grid-cols-2 rounded-xl bg-slate-100 p-1 border border-slate-200">
+          <button id="auth-tab-signin" type="button" class="py-2 rounded-lg text-xs font-extrabold bg-white text-brand-600 shadow-sm transition">
+            Sign In
+          </button>
+          <button id="auth-tab-signup" type="button" class="py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+            Create Account
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="auth-step-1" class="p-5 pt-3.5 space-y-3">
+        <p class="text-xs text-slate-600 font-tamil leading-relaxed">
+          உங்கள் <strong>Email Address</strong> மூலம் உள்நுழையுங்கள். உங்கள் கற்றல் முன்னேற்றம், XP மற்றும் சான்றிதழ் உங்கள் கணக்கில் சேமிக்கப்படும்.
+        </p>
+
+        <div id="auth-name-group" class="hidden">
+          <label for="auth-full-name" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Full Name</label>
+          <input id="auth-full-name" type="text" placeholder="Enter your full name" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600" />
+        </div>
+
+        <div>
+          <label for="auth-email-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Email Address</label>
+          <input id="auth-email-input" type="email" placeholder="you@example.com" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600" />
+        </div>
+
+        <div>
+          <label for="auth-password-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Password</label>
+          <input id="auth-password-input" type="password" placeholder="Minimum 6 characters" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-600" />
+        </div>
+
+        <p id="auth-step1-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+        <button id="btn-auth-submit" type="button" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm shadow-md transition">
+          Sign In with Email ➔
+        </button>
+
+        <button id="btn-auth-guest" type="button" class="w-full py-2 text-xs font-bold text-slate-500 hover:text-brand-600 transition underline underline-offset-2">
+          Continue as Guest (Demo)
+        </button>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="auth-step-2" class="hidden p-5 space-y-3.5">
+        <div class="rounded-xl bg-blue-50 border border-blue-200 p-3 text-xs text-blue-900 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-brand-600 shrink-0"></span>
+          <span>6-digit verification code sent to <strong id="auth-otp-target" class="font-mono text-slate-900">you@example.com</strong>.</span>
+        </div>
+
+        <div>
+          <label for="auth-otp-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Enter 6-Digit Verification Code</label>
+          <input id="auth-otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="• • • • • •" class="w-full rounded-xl border-2 border-slate-300 bg-slate-50 px-4 py-3 text-center text-2xl font-mono font-extrabold tracking-[0.45em] text-navy-900 focus:outline-none focus:border-brand-600" />
+        </div>
+
+        <p id="auth-step2-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+        <button id="btn-auth-verify-otp" type="button" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm shadow-md transition">
+          ✓ Verify Email &amp; Enter AI 2K27
+        </button>
+
+        <div class="flex items-center justify-between text-xs pt-1">
+          <button id="btn-auth-back-step1" type="button" class="font-bold text-slate-500 hover:text-slate-900">← Change Email</button>
+          <button id="btn-auth-resend-otp" type="button" class="font-bold text-brand-600 hover:text-brand-700">↻ Resend Code</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account Profile Modal -->
+  <div id="auth-profile-modal" class="hidden fixed inset-0 z-[75] bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl bg-white shadow-2xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="profile-avatar" class="w-11 h-11 rounded-full bg-gradient-to-br from-brand-600 to-navy-900 text-white font-extrabold text-base flex items-center justify-center shrink-0">G</div>
+          <div class="min-w-0">
+            <div id="profile-name" class="text-sm font-extrabold text-slate-900 truncate">Guest Student</div>
+            <div id="profile-email" class="text-xs font-mono font-semibold text-brand-600 truncate">Demo Mode</div>
+          </div>
+        </div>
+        <button id="btn-close-profile" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 text-center">
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
+          <div id="profile-xp" class="text-base font-extrabold text-brand-600">0 XP</div>
+          <div class="text-[10px] font-bold uppercase text-slate-500 mt-0.5">Total XP</div>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3">
+          <div id="profile-lessons" class="text-base font-extrabold text-emerald-600">0 / 14</div>
+          <div class="text-[10px] font-bold uppercase text-slate-500 mt-0.5">Completed</div>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <button id="btn-profile-switch" type="button" class="w-full py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition">
+          ⇄ Switch Email Account
+        </button>
+        <button id="btn-profile-logout" type="button" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+          ⎋ Sign Out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Viewport App Shell -->
+  <div class="w-full min-h-screen flex flex-col bg-slate-100">
+    <!-- Sticky Top Bar -->
+    <header class="sticky top-0 z-30 w-full bg-white/95 backdrop-blur border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="btn-header-logo" type="button" class="w-10 h-10 rounded-xl app-logo-border p-[2px] shrink-0" title="Store Card">
+            <span class="w-full h-full rounded-[10px] bg-[#080c14] flex items-center justify-center">
+              <svg viewBox="0 0 40 40" class="w-6 h-6" fill="none">
+                <text x="6" y="29" fill="#ffffff" font-family="Inter, sans-serif" font-weight="800" font-size="25">A</text>
+                <path d="M24 21L33 12M33 12H26.5M33 12V18.5" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+          <div class="min-w-0">
+            <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight truncate">AI 2K27: Learn AI</div>
+            <div class="text-[11px] font-semibold text-brand-600 truncate">by tutor_manzeerpro</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-header-auth" type="button" class="px-3 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 border border-blue-200 text-brand-700 text-xs font-extrabold transition flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-brand-600"></span>
+            <span id="header-auth-label">Sign In</span>
+          </button>
+
+          <div class="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button id="btn-mode-store" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+              Store Card
+            </button>
+            <button id="btn-mode-app" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition bg-brand-600 text-white shadow-sm">
+              Open App
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: Play Store Listing -->
+    <section id="view-store" class="hidden flex-1 w-full bg-white pb-12">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+          <div class="w-24 h-24 rounded-[24px] app-logo-border p-[3px] shrink-0">
+            <div class="w-full h-full rounded-[21px] bg-[#080c14] flex items-center justify-center relative overflow-hidden">
+              <div class="absolute inset-0 bg-gradient-to-tr from-blue-500/20 via-transparent to-pink-500/20"></div>
+              <svg viewBox="0 0 64 64" class="w-16 h-16 relative z-10" fill="none">
+                <text x="10" y="45" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="38">A</text>
+                <path d="M39 34L52 21M52 21H42.5M52 21V30.5" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">AI 2K27: Learn AI</h1>
+            <p class="text-sm font-semibold text-brand-600 mt-0.5">tutor_manzeerpro • ஆழமான தமிழ் விளக்கங்களுடன்</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Beginner Friendly • Interactive Accordion • Certificate &amp; Verification Included</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 divide-x divide-slate-200 py-3 border-y border-slate-100 text-center">
+          <div>
+            <div class="text-base font-extrabold text-slate-900">4.9 ★</div>
+            <div class="text-xs text-slate-500">128K reviews</div>
+          </div>
+          <div>
+            <div class="text-base font-extrabold text-slate-900">4 Modules</div>
+            <div class="text-xs text-slate-500">14 தமிழ் Lessons</div>
+          </div>
+          <div>
+            <div class="text-base font-extrabold text-slate-900">5 min/day</div>
+            <div class="text-xs text-slate-500">Streak &amp; XP</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="btn-store-open" type="button" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm shadow-md transition">
+            Open Full Study App ➔
+          </button>
+          <button id="btn-store-email-login" type="button" class="w-full py-3.5 rounded-2xl bg-brand-50 hover:bg-brand-100 border border-blue-200 text-brand-700 font-extrabold text-sm transition">
+            ✉️ Sign In with Email
+          </button>
+        </div>
+
+        <!-- Horizontal Preview Strip -->
+        <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+          <div class="min-w-[240px] rounded-2xl bg-gradient-to-br from-brand-600 to-navy-900 text-white p-4 shrink-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-blue-200">Module 01–04</div>
+            <div class="text-base font-extrabold mt-1">14 Deep Tamil Lessons</div>
+            <p class="text-xs text-blue-100 mt-1 font-tamil">வரையறை, விளக்கம், Prompt மற்றும் Voice Guide.</p>
+          </div>
+          <div class="min-w-[240px] rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-800 text-white p-4 shrink-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-indigo-200">Playground</div>
+            <div class="text-base font-extrabold mt-1">AI Tool Finder &amp; Prompt Lab</div>
+            <p class="text-xs text-indigo-100 mt-1">4-Part Prompt Builder with live 0–100 score.</p>
+          </div>
+          <div class="min-w-[240px] rounded-2xl bg-gradient-to-br from-amber-600 to-navy-900 text-white p-4 shrink-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-200">Credential</div>
+            <div class="text-base font-extrabold mt-1">tutor_manzeerpro Certificate</div>
+            <p class="text-xs text-amber-100 mt-1">PNG / PDF export + Registry verification.</p>
+          </div>
+        </div>
+
+        <!-- Expandable About Card -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+          <button id="btn-about-toggle" type="button" class="w-full flex items-center justify-between text-left">
+            <span class="text-sm font-extrabold text-slate-900">About this app</span>
+            <span id="about-arrow" class="text-slate-500 font-bold transition-transform">➔</span>
+          </button>
+          <p class="text-xs sm:text-sm text-slate-600 mt-2 font-tamil leading-relaxed">
+            தொடக்கநிலையாளர்களுக்கான முழுமையான AI கற்றல் தளம். AI கருவிகள், Prompt Engineering, தினசரி workflows மற்றும் 2027 எதிர்காலத் திறன்களை எளிய தமிழில் கற்றுக்கொள்ளுங்கள்.
+          </p>
+          <div id="about-extra" class="hidden mt-3 pt-3 border-t border-slate-200 text-xs text-slate-600 space-y-1.5">
+            <div>• Founder &amp; Agency: <strong>tutor_manzeerpro (MHD_MANZEER)</strong></div>
+            <div>• Progress &amp; XP saved per Email account in <code>localStorage</code></div>
+            <div>• Offline Tamil &amp; English SpeechSynthesis Voice Guide</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Full-Width Study Workspace -->
+    <main id="view-app" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 pb-24 space-y-5">
+      <!-- Progress Bar Card -->
+      <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex-1 space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span id="progress-summary" class="text-slate-700">0 / 14 Lessons Completed (0%)</span>
+            <span id="xp-badge" class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-600 font-extrabold">⚡ 0 XP</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+            <div id="progress-bar-fill" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: Courses -->
+      <section id="tab-courses" class="space-y-4"></section>
+
+      <!-- TAB 2: Playground -->
+      <section id="tab-playground" class="hidden space-y-5">
+        <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">🧰 AI Tool Finder</h2>
+              <p class="text-xs font-tamil text-slate-500">உங்கள் தேவைக்கு ஏற்ற AI கருவியைத் தேர்ந்தெடுங்கள்.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-cat="all" class="tool-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-brand-600 text-white">All</button>
+              <button type="button" data-cat="chat" class="tool-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">Chat</button>
+              <button type="button" data-cat="design" class="tool-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">Design</button>
+              <button type="button" data-cat="video" class="tool-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">Video</button>
+              <button type="button" data-cat="productivity" class="tool-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">Productivity</button>
+            </div>
+          </div>
+          <div id="tool-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">✍️ 4-Part Prompt Builder</h2>
+              <p class="text-xs font-tamil text-slate-500">Role, Task, Context, Format சேர்த்து துல்லியமான Prompt உருவாக்குங்கள்.</p>
+            </div>
+            <span id="prompt-score-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold">Score: 0/100</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="pb-role" type="text" placeholder="Role (e.g., Tamil AI Tutor)" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm" />
+            <input id="pb-task" type="text" placeholder="Task (e.g., Explain RAG simply)" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm" />
+            <input id="pb-context" type="text" placeholder="Context (e.g., Beginner, 5 min read)" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm" />
+            <input id="pb-format" type="text" placeholder="Format (e.g., Bullet points + example)" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm" />
+          </div>
+
+          <div class="rounded-xl bg-slate-900 text-slate-100 p-3.5 text-xs font-mono whitespace-pre-wrap" id="pb-output">Fill the 4 fields above to generate your ready-to-use prompt...</div>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-pb-sample" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">✨ Load Sample</button>
+            <button id="btn-pb-copy" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">📋 Copy Prompt</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Quiz -->
+      <section id="tab-quiz" class="hidden space-y-4"></section>
+
+      <!-- TAB 4: Certificate & Verification -->
+      <section id="tab-certificate" class="hidden space-y-4">
+        <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button id="cert-subtab-mine" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-sm transition">My Certificate</button>
+            <button id="cert-subtab-verify" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Verify Certificate</button>
+          </div>
+          <button id="btn-cert-demo-unlock" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold transition">
+            🔓 Demo Unlock
+          </button>
+        </div>
+
+        <div id="cert-panel-mine" class="space-y-4">
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="cert-input-name" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Student Name</label>
+                <input id="cert-input-name" type="text" value="Student Name" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold" />
+              </div>
+              <div>
+                <label for="cert-input-date" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Completion Date</label>
+                <input id="cert-input-date" type="date" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-semibold" />
+              </div>
+              <div>
+                <label for="cert-input-id" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Certificate ID</label>
+                <input id="cert-input-id" type="text" value="AI2K27-TMP-1001" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-mono font-bold" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-cert-register" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">🎲 Generate &amp; Register ID</button>
+              <button id="btn-cert-png" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">🖼️ Download PNG</button>
+              <button id="btn-cert-print" type="button" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition">🖨️ Print / Save PDF</button>
+            </div>
+          </div>
+
+          <!-- Landscape A4 Certificate Card -->
+          <div class="w-full overflow-x-auto pb-2">
+            <div id="certificate-print-card" class="cert-paper relative w-full min-w-[760px] aspect-[1.414/1] rounded-2xl shadow-xl border border-gold-500/40 overflow-hidden p-6 flex flex-col justify-between">
+              <div class="pointer-events-none absolute inset-3 border-[3px] border-navy-900"></div>
+              <div class="pointer-events-none absolute inset-[18px] border-[1.5px] border-gold-500"></div>
+
+              <div class="relative z-10 flex-1 flex flex-col justify-between px-8 py-5">
+                <div class="flex items-center justify-between gap-4 border-b border-gold-500/35 pb-3.5">
+                  <div class="flex items-center gap-3">
+                    <div class="w-14 h-14 rounded-2xl app-logo-border p-[2.5px] shrink-0">
+                      <div class="w-full h-full rounded-[13px] bg-[#080c14] flex items-center justify-center">
+                        <svg viewBox="0 0 64 64" class="w-10 h-10" fill="none">
+                          <text x="10" y="45" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="900" font-size="38">A</text>
+                          <path d="M39 34L52 21M52 21H42.5M52 21V30.5" stroke="#38bdf8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-600">Presented by tutor_manzeerpro Agency</div>
+                      <div class="text-xl font-display font-extrabold text-navy-900">AI 2K27: Learn AI</div>
+                      <div class="text-[11px] font-tamil text-slate-600">ஆழமான தமிழ் விளக்கங்களுடன் • 4 Modules • 14 Lessons</div>
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Certificate ID</div>
+                    <div id="cert-card-id" class="text-sm font-mono font-bold text-navy-900">AI2K27-TMP-1001</div>
+                  </div>
+                </div>
+
+                <div class="text-center my-auto py-3">
+                  <p class="text-[11px] font-bold uppercase tracking-[0.32em] text-gold-600">Official Recognition</p>
+                  <h3 class="font-display text-3xl sm:text-4xl font-extrabold text-navy-900 mt-1">CERTIFICATE OF COMPLETION</h3>
+                  <p class="font-serif italic text-sm text-slate-600 mt-3">This certificate is proudly presented to</p>
+                  <div class="my-2 inline-block min-w-[320px] border-b-2 border-navy-900/80 pb-1 px-6">
+                    <div id="cert-card-name" class="font-serif text-3xl sm:text-4xl font-bold text-navy-900">Student Name</div>
+                  </div>
+                  <p class="text-xs text-slate-700 max-w-2xl mx-auto leading-relaxed mt-2">
+                    for successfully completing <strong>AI 2K27: Learn AI</strong> provided by <strong>tutor_manzeerpro</strong>, covering AI Tools, 4-Part Prompt Engineering, Daily AI Workflows, and Future-Proof AI Skills.
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-3 items-end gap-4 pt-3 border-t border-gold-500/30">
+                  <div class="text-left">
+                    <div class="border-b border-navy-900/70 pb-1 text-sm font-bold text-navy-900" id="cert-card-date">December 24, 2026</div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mt-1">Date of Completion</div>
+                  </div>
+
+                  <div class="flex flex-col items-center justify-center">
+                    <svg viewBox="0 0 120 120" class="w-24 h-24">
+                      <circle cx="60" cy="60" r="54" fill="#c9a227" />
+                      <circle cx="60" cy="60" r="49" fill="#0b192c" />
+                      <circle cx="60" cy="60" r="44" fill="none" stroke="#f3df8a" stroke-width="1.5" stroke-dasharray="3 2" />
+                      <text x="60" y="54" text-anchor="middle" font-family="Cinzel, serif" font-size="12" font-weight="800" fill="#ffffff">2K27</text>
+                      <text x="60" y="67" text-anchor="middle" font-family="Inter, sans-serif" font-size="6.5" font-weight="700" fill="#f3df8a">TUTOR_MANZEERPRO</text>
+                      <text x="60" y="78" text-anchor="middle" font-family="Inter, sans-serif" font-size="6" fill="#cbd5e1">VERIFIED SEAL</text>
+                    </svg>
+                  </div>
+
+                  <div class="flex flex-col items-end text-right">
+                    <svg viewBox="0 0 260 110" class="w-40 h-14 -mb-1 overflow-visible" fill="none">
+                      <path d="M 88 73 C 70 84, 34 79, 26 57 C 19 37, 36 16, 62 18 C 85 20, 99 36, 95 57 C 92 71, 74 79, 59 73" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" />
+                      <path d="M 43 66 L 46 31 C 46 28, 49 28, 51 32 L 60 55 L 70 30 C 72 27, 75 28, 76 32 L 77 65" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round" />
+                      <path d="M 77 65 C 83 68, 89 63, 93 57 C 96 52, 99 59, 98 63 C 97 67, 102 68, 107 61 C 110 56, 113 64, 113 66 C 116 68, 121 63, 125 56 C 127 51, 130 61, 131 65 C 135 67, 142 61, 145 52 C 149 38, 149 16, 149 11 C 149 8, 150 26, 150 48 C 150 67, 148 87, 143 96 C 138 104, 128 102, 126 93 C 124 83, 135 72, 155 64 C 169 58, 181 55, 189 54" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round" />
+                      <circle cx="199" cy="54" r="2.2" fill="#0f172a" />
+                      <circle cx="211" cy="51" r="2.2" fill="#0f172a" />
+                      <circle cx="223" cy="48" r="2.2" fill="#0f172a" />
+                    </svg>
+                    <div class="w-44 border-b border-navy-900/80 mb-1"></div>
+                    <div class="text-sm font-extrabold text-navy-900">MHD_MANZEER</div>
+                    <div class="text-[10px] font-serif italic text-slate-600">Founder &amp; Lead Instructor, tutor_manzeerpro</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="cert-panel-verify" class="hidden rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <h3 class="text-base font-extrabold text-slate-900">🛡️ Certificate Registry Lookup</h3>
+          <p class="text-xs text-slate-500">Try sample IDs: <code class="font-mono font-bold text-brand-600">AI2K27-TMP-1001</code> or <code class="font-mono font-bold text-brand-600">AI2K27-TMP-2026</code></p>
+          <div class="flex gap-2">
+            <input id="verify-id-input" type="text" placeholder="Enter Certificate ID (e.g., AI2K27-TMP-1001)" class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-mono font-bold uppercase" />
+            <button id="btn-verify-lookup" type="button" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold transition">Verify</button>
+          </div>
+          <div id="verify-result" class="hidden rounded-xl p-3.5 text-xs"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav id="bottom-nav" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200">
+      <div class="max-w-3xl mx-auto grid grid-cols-4 gap-1 px-2 py-1.5">
+        <button type="button" data-tab="courses" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-brand-600 bg-brand-50 font-bold text-[11px] sm:text-xs transition">
+          <span>📚</span><span>Courses</span>
+        </button>
+        <button type="button" data-tab="playground" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold text-[11px] sm:text-xs transition">
+          <span>🧪</span><span>Playground</span>
+        </button>
+        <button type="button" data-tab="quiz" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold text-[11px] sm:text-xs transition">
+          <span>🧠</span><span>Quiz</span>
+        </button>
+        <button type="button" data-tab="certificate" class="nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold text-[11px] sm:text-xs transition">
+          <span>🏅</span><span>Certificate</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COURSE DATA (4 Modules, 14 Deep Tamil Lessons)
+    // =========================================================================
+    const MODULES = [
+      {
+        id: 'm1',
+        title: 'Module 01: AI Tools & Everyday Usage',
+        subtitle: 'எந்த AI கருவியை எதற்குப் பயன்படுத்துவது என்ற தெளிவு',
+        badge: '4 Lessons',
+        lessons: [
+          { id: 'l1', title: '1. AI என்றால் என்ன? (Beginners Guide)', def: 'AI என்பது மனிதனைப் போல யோசித்து, கற்றுக்கொண்டு, கேள்விகளுக்குப் பதிலளிக்கும் மென்பொருள்.', detail: 'நீங்கள் கொடுக்கும் உள்ளீட்டை (Input) அடிப்படையாகக் கொண்டு கட்டுரை எழுதுவது, மொழிபெயர்ப்பது, கோட் உருவாக்குவது போன்ற வேலைகளை AI நொடிகளில் செய்யும்.', prompt: 'Explain Artificial Intelligence to a complete beginner in simple Tamil with one real-life example.' },
+          { id: 'l2', title: '2. ChatGPT, Gemini & Claude ஒப்பீடு', def: 'ஒவ்வொரு AI மாடலுக்கும் தனித்துவமான பலம் உண்டு.', detail: 'விரைவான brainstorming மற்றும் பொதுவான கேள்விகளுக்கு ChatGPT/Gemini சிறந்தது; நீண்ட ஆவணங்கள் மற்றும் நுணுக்கமான எழுத்துக்கு Claude சிறந்தது.', prompt: 'Compare ChatGPT, Gemini, and Claude in a simple table for a student starting in 2027.' },
+          { id: 'l3', title: '3. AI Design & Image Tools', def: 'Canva Magic Studio, Midjourney போன்றவை காட்சிகளை உருவாக்கும்.', detail: 'Instagram posts, thumbnails, logos ஆகியவற்றை சில வரிகளில் விவரித்து உருவாக்கலாம்.', prompt: 'Create 3 poster headline ideas in Tamil for a beginner AI workshop.' },
+          { id: 'l4', title: '4. AI Video, Audio & Research Tools', def: 'சுருக்கமான வீடியோ, குரல் மற்றும் ஆராய்ச்சிக்கு உதவும் கருவிகள்.', detail: 'நீண்ட YouTube வீடியோக்கள் அல்லது PDF குறிப்புகளை நொடிகளில் சுருக்கித் தரும்.', prompt: 'Summarize these 5 study notes into 3 bullet points with action steps.' }
+        ]
+      },
+      {
+        id: 'm2',
+        title: 'Module 02: Prompt Engineering Mastery',
+        subtitle: 'சரியான கேள்வி கேட்டு துல்லியமான பதில் பெறுவது எப்படி',
+        badge: '3 Lessons',
+        lessons: [
+          { id: 'l5', title: '5. 4-Part Prompt Formula', def: 'Role + Task + Context + Format சேர்ந்தால் பதில் தரம் உயரும்.', detail: 'வெறும் "Resume எழுது" என்பதற்குப் பதிலாக யாருக்காக, என்ன நோக்கத்தில், எந்த வடிவத்தில் வேண்டும் எனத் தெளிவாகக் கூற வேண்டும்.', prompt: 'Act as a career coach. Write a 3-line LinkedIn headline for a junior data analyst.' },
+          { id: 'l6', title: '6. Few-Shot Examples', def: 'முன்னுதாரணம் காட்டி AI-ஐ வழிநடத்தும் முறை.', detail: 'நீங்கள் விரும்பும் நடைமுறையில் 1–2 உதாரணங்களைக் கொடுத்தால் AI அதே பாணியில் தொடரும்.', prompt: 'Convert English tech terms to Tamil like this: Prompt -> கட்டளை. Now convert: Workflow -> ?' },
+          { id: 'l7', title: '7. Fact-Checking & Hallucination Control', def: 'AI தவறான தகவலைத் தரும்போது அதைக் கண்டறிவது எப்படி.', detail: 'முக்கியமான தேதிகள், புள்ளிவிவரங்கள் மற்றும் சட்ட/மருத்துவத் தகவல்களை எப்போதும் மூல ஆதாரத்தில் சரிபார்க்கவும்.', prompt: 'List 3 assumptions in your previous answer and tell me what I should verify.' }
+        ]
+      },
+      {
+        id: 'm3',
+        title: 'Module 03: Daily AI Workflows',
+        subtitle: 'தினசரி வாழ்க்கை மற்றும் படிப்பை வேகப்படுத்தும் அமைப்புகள்',
+        badge: '4 Lessons',
+        lessons: [
+          { id: 'l8', title: '8. Morning Planning & Priority System', def: 'தினசரி 3 முக்கிய வேலைகளைத் தேர்ந்தெடுக்கும் பழக்கம்.', detail: 'காலை 5 நிமிடங்களில் உங்கள் நாளைத் திட்டமிட AI உதவும்.', prompt: 'Turn these 6 tasks into a realistic 2-hour evening study schedule.' },
+          { id: 'l9', title: '9. Smart Study & Exam Revision', def: 'Flashcards மற்றும் Quiz மூலம் வேகமாக நினைவில் கொள்வது.', detail: 'கடினமான பாடங்களை எளிய தமிழில் கேட்டு, உடனே சுய-பரிசோதனை செய்யலாம்.', prompt: 'Create 5 multiple-choice questions in Tamil to test my understanding of prompt engineering.' },
+          { id: 'l10', title: '10. Email, Message & Content Drafting', def: 'தெளிவான மற்றும் மரியாதையான பதில்களை நொடிகளில் எழுதுதல்.', detail: 'தொழில்முறை மின்னஞ்சல்கள் மற்றும் வாடிக்கையாளர் பதில்களை draft செய்யலாம்.', prompt: 'Rewrite this message politely and concisely for a client follow-up.' },
+          { id: 'l11', title: '11. Privacy & Safe Usage Rules', def: 'தனிப்பட்ட தகவல்களைப் பாதுகாக்கும் அடிப்படை விதிகள்.', detail: 'Passwords, OTP, bank details, ID numbers ஆகியவற்றை எந்த AI தளத்திலும் உள்ளிட வேண்டாம்.', prompt: 'Give me a 4-point checklist for safe AI usage on a shared phone.' }
+        ]
+      },
+      {
+        id: 'm4',
+        title: 'Module 04: Future-Proofing for 2027',
+        subtitle: 'AI காலத்தில் உங்கள் வேலை, தொழில் மற்றும் எதிர்காலத்தை உயர்த்துதல்',
+        badge: '3 Lessons',
+        lessons: [
+          { id: 'l12', title: '12. AI Agents & Automation Basics', def: 'தொடர்ச்சியான வேலைகளை தானியங்குபடுத்தும் அடுத்த கட்டம்.', detail: 'ஒரே ஒரு கட்டளையில் பல படிகளைத் திட்டமிட்டு முடிக்கும் workflows உருவாகி வருகின்றன.', prompt: 'Design a simple weekly content workflow combining research, drafting, and review.' },
+          { id: 'l13', title: '13. Portfolio & Proof of Work', def: 'சான்றிதழை விட நிஜமான 3 திட்டங்கள் மதிப்புமிக்கவை.', detail: 'நீங்கள் உருவாக்கிய Prompts, Templates மற்றும் Case Studies-ஐ Portfolio-வில் சேருங்கள்.', prompt: 'Suggest 3 mini AI portfolio projects for a non-coder beginner.' },
+          { id: 'l14', title: '14. 90-Day AI Growth Roadmap', def: 'தொடர்ச்சியான பயிற்சியே 2027-இல் உங்களை முன்னிலையில் வைக்கும்.', detail: 'தினமும் 15 நிமிடங்கள் கற்று, வார இறுதியில் ஒரு சிறிய தீர்வை உருவாக்குங்கள்.', prompt: 'Build a 90-day skill roadmap for mastering AI productivity in Tamil.' }
+        ]
+      }
+    ];
+
+    const TOOLS = [
+      { name: 'ChatGPT', cat: 'chat', desc: 'Drafting, coding help, brainstorming & structured explanations.', url: 'chatgpt.com' },
+      { name: 'Google Gemini', cat: 'chat', desc: 'Multimodal reasoning, Google Docs/Workspace assistance.', url: 'gemini.google.com' },
+      { name: 'Claude', cat: 'chat', desc: 'Nuanced writing, long document analysis & clean summaries.', url: 'claude.ai' },
+      { name: 'Canva Magic Studio', cat: 'design', desc: 'Fast social media graphics, presentations & templates.', url: 'canva.com' },
+      { name: 'Notion AI', cat: 'productivity', desc: 'Notes organization, action items & knowledge bases.', url: 'notion.so' },
+      { name: 'CapCut / Runway', cat: 'video', desc: 'Captions, quick cuts & AI-assisted short video edits.', url: 'capcut.com' }
+    ];
+
+    const QUIZZES = [
+      { id: 'q1', q: '4-Part Prompt Formula-வில் சிறந்தது எது?', options: ['Role + Task + Context + Format', 'ஒரே ஒரு வார்த்தை மட்டும்', 'Random emojis', 'Password சேர்ப்பது'], answer: 0, explain: 'Role, Task, Context, Format ஆகியவை தெளிவான பதிலைத் தரும்.' },
+      { id: 'q2', q: 'AI-ல் எதை ஒருபோதும் பகிரக் கூடாது?', options: ['பொதுவான தலைப்புகள்', 'OTP, Passwords & Bank details', 'Sample topics', 'Study goals'], answer: 1, explain: 'தனிப்பட்ட மற்றும் நிதி சார்ந்த தகவல்களைப் பாதுகாக்க வேண்டும்.' },
+      { id: 'q3', q: '2027-இல் சிறப்பாக வளர எது முக்கியம்?', options: ['Proof of Work & daily practice', 'மனப்பாடம் மட்டும்', 'Tool-ஐ திறக்காமல் இருப்பது', 'Copy-paste மட்டும்'], answer: 0, explain: 'நிஜமான திட்டங்களும் தொடர்ச்சியான பயிற்சியும் மதிப்பைத் தரும்.' }
+    ];
+
+    const DEFAULT_CERTS = {
+      'AI2K27-TMP-1001': { studentName: 'Demo Scholar', date: 'December 24, 2026', issuer: 'tutor_manzeerpro', founder: 'MHD_MANZEER' },
+      'AI2K27-TMP-2026': { studentName: 'AI 2K27 Graduate', date: 'December 24, 2026', issuer: 'tutor_manzeerpro', founder: 'MHD_MANZEER' }
+    };
+
+    const totalLessons = MODULES.reduce((acc, m) => acc + m.lessons.length, 0);
+
+    // =========================================================================
+    // 2. STATE & EMAIL AUTH PERSISTENCE
+    // =========================================================================
+    const STATE_KEY = 'ai2k27_study_state_v3';
+    const CERT_REGISTRY_KEY = 'ai2k27_cert_registry_v1';
+    const AUTH_USER_KEY = 'ai2k27_email_user_v1';
+    const ACCOUNTS_KEY = 'ai2k27_email_accounts_v1';
+
+    let state = {
+      viewMode: 'app',
+      activeTab: 'courses',
+      completedLessons: [],
+      quizAnswered: {},
+      xp: 0,
+      expandedLessonId: 'l1',
+      toolCat: 'all'
+    };
+
+    let currentUser = null;
+    let authMode = 'signin';
+    let generatedOtp = '';
+    let pendingAuth = null;
+
+    function getAccounts() {
+      try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}'); } catch { return {}; }
+    }
+
+    function saveAccount(email, account) {
+      try {
+        const accounts = getAccounts();
+        accounts[email] = account;
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+      } catch {}
+    }
+
+    function getUserStateKey() {
+      if (currentUser && !currentUser.isGuest && currentUser.email) {
+        return `${STATE_KEY}_${currentUser.email.toLowerCase().replace(/[^a-z0-9]/g, '_')}`;
+      }
+      return STATE_KEY;
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function getInitials(name) {
+      const parts = (name || 'G').trim().split(/\s+/);
+      return (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
+    }
+
+    function loadAuthUser() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(AUTH_USER_KEY) || 'null');
+        if (raw && typeof raw === 'object' && raw.name) currentUser = raw;
+      } catch {}
+    }
+
+    function saveAuthUser(user) {
+      currentUser = user;
+      try {
+        if (user) localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+        else localStorage.removeItem(AUTH_USER_KEY);
+      } catch {}
+      updateAuthUI();
+    }
+
+    function updateAuthUI() {
+      const label = document.getElementById('header-auth-label');
+      const certInput = document.getElementById('cert-input-name');
+      if (currentUser) {
+        label.textContent = currentUser.isGuest ? 'Guest' : getInitials(currentUser.name);
+        if (certInput && (!certInput.value || certInput.value === 'Student Name')) {
+          certInput.value = currentUser.name;
+          syncCertificateCard();
+        }
+      } else {
+        label.textContent = 'Sign In';
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(getUserStateKey()) || 'null');
+        if (raw && typeof raw === 'object') state = { ...state, ...raw };
+      } catch {}
+    }
+
+    function saveState() {
+      try { localStorage.setItem(getUserStateKey(), JSON.stringify(state)); } catch {}
+    }
+
+    function getCertRegistry() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CERT_REGISTRY_KEY) || '{}');
+        return { ...DEFAULT_CERTS, ...saved };
+      } catch { return { ...DEFAULT_CERTS }; }
+    }
+
+    function saveCertToRegistry(certId, record) {
+      try {
+        const current = JSON.parse(localStorage.getItem(CERT_REGISTRY_KEY) || '{}');
+        current[certId] = record;
+        localStorage.setItem(CERT_REGISTRY_KEY, JSON.stringify(current));
+      } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2500);
+    }
+
+    function copyText(text, successMsg = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(successMsg); } catch { showToast('Copy failed.'); }
+      document.body.removeChild(ta);
+    }
+
+    function speakText(text, lang = 'ta-IN') {
+      try {
+        if (!('speechSynthesis' in window)) return showToast('Voice Guide not supported.');
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = lang;
+        utter.rate = 0.96;
+        window.speechSynthesis.speak(utter);
+        showToast(lang === 'ta-IN' ? '🔊 Playing Tamil Voice Guide...' : '🔊 Playing English Voice Guide...');
+      } catch { showToast('Unable to play audio.'); }
+    }
+
+    // =========================================================================
+    // 3. RENDERERS
+    // =========================================================================
+    function updateProgressUI() {
+      const done = state.completedLessons.length;
+      const pct = Math.round((done / totalLessons) * 100);
+      document.getElementById('progress-summary').textContent = `${done} / ${totalLessons} Lessons Completed (${pct}%)`;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+      document.getElementById('xp-badge').textContent = `⚡ ${state.xp} XP`;
+    }
+
+    function renderCourses() {
+      const container = document.getElementById('tab-courses');
+      container.innerHTML = MODULES.map((mod) => {
+        const lessonsHtml = mod.lessons.map((lesson) => {
+          const isDone = state.completedLessons.includes(lesson.id);
+          const isOpen = state.expandedLessonId === lesson.id;
+          return `
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+              <button type="button" data-lesson-toggle="${lesson.id}" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-50 transition">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-50 text-brand-600'}">
+                    ${isDone ? '✓' : '▶'}
+                  </span>
+                  <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">${lesson.title}</span>
+                </div>
+                <span class="text-slate-400 text-xs font-bold shrink-0">${isOpen ? '▲' : '▼'}</span>
+              </button>
+              ${isOpen ? `
+                <div class="px-3.5 pb-4 pt-2 border-t border-slate-100 bg-slate-50/70 space-y-3">
+                  <div class="rounded-xl bg-blue-50 border border-blue-100 p-3">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-brand-600 mb-0.5">வரையறை (Definition)</div>
+                    <p class="text-xs sm:text-sm font-tamil font-semibold text-slate-900">${lesson.def}</p>
+                  </div>
+                  <div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">ஆழமான விளக்கம் (Deep Explanation)</div>
+                    <p class="text-xs sm:text-sm font-tamil text-slate-700 leading-relaxed">${lesson.detail}</p>
+                  </div>
+                  <div class="rounded-xl bg-slate-900 text-slate-100 p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">Practical Prompt Example</span>
+                      <button type="button" data-copy-prompt="${encodeURIComponent(lesson.prompt)}" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold transition">📋 Copy</button>
+                    </div>
+                    <p class="text-xs font-mono leading-relaxed text-slate-200">${lesson.prompt}</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <button type="button" data-speak-ta="${encodeURIComponent(lesson.def + ' ' + lesson.detail)}" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">🔊 தமிழ் Voice</button>
+                    <button type="button" data-speak-en="${encodeURIComponent(lesson.title + '. ' + lesson.prompt)}" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">🔊 English Prompt</button>
+                    <button type="button" data-mark-done="${lesson.id}" class="ml-auto px-3.5 py-2 rounded-xl text-xs font-bold transition ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-brand-600 hover:bg-brand-700 text-white shadow-sm'}">
+                      ${isDone ? '✓ Completed' : 'Mark Complete (+10 XP)'}
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+        return `
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900">${mod.title}</h2>
+                <p class="text-xs font-tamil text-slate-500 mt-0.5">${mod.subtitle}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-brand-50 text-brand-600 text-[10px] font-bold shrink-0">${mod.badge}</span>
+            </div>
+            <div class="space-y-2">${lessonsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-lesson-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.lessonToggle;
+          state.expandedLessonId = state.expandedLessonId === id ? null : id;
+          saveState();
+          renderCourses();
+        });
+      });
+      container.querySelectorAll('[data-copy-prompt]').forEach((btn) => {
+        btn.addEventListener('click', () => copyText(decodeURIComponent(btn.dataset.copyPrompt), 'Prompt copied!'));
+      });
+      container.querySelectorAll('[data-speak-ta]').forEach((btn) => {
+        btn.addEventListener('click', () => speakText(decodeURIComponent(btn.dataset.speakTa), 'ta-IN'));
+      });
+      container.querySelectorAll('[data-speak-en]').forEach((btn) => {
+        btn.addEventListener('click', () => speakText(decodeURIComponent(btn.dataset.speakEn), 'en-US'));
+      });
+      container.querySelectorAll('[data-mark-done]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.markDone;
+          if (!state.completedLessons.includes(id)) {
+            state.completedLessons.push(id);
+            state.xp += 10;
+            saveState();
+            updateProgressUI();
+            renderCourses();
+            showToast('Lesson completed! +10 XP 🎉');
+          }
+        });
+      });
+    }
+
+    function renderTools() {
+      const grid = document.getElementById('tool-cards-grid');
+      const filtered = state.toolCat === 'all' ? TOOLS : TOOLS.filter((t) => t.cat === state.toolCat);
+      grid.innerHTML = filtered.map((t) => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-extrabold text-slate-900">${t.name}</span>
+              <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold uppercase text-slate-500">${t.cat}</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1">${t.desc}</p>
+          </div>
+          <div class="text-[11px] font-mono font-semibold text-brand-600">${t.url}</div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.tool-cat-btn').forEach((btn) => {
+        const active = btn.dataset.cat === state.toolCat;
+        btn.className = active
+          ? 'tool-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-brand-600 text-white'
+          : 'tool-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+    }
+
+    function updatePromptBuilder() {
+      const role = document.getElementById('pb-role').value.trim();
+      const task = document.getElementById('pb-task').value.trim();
+      const ctx = document.getElementById('pb-context').value.trim();
+      const fmt = document.getElementById('pb-format').value.trim();
+      const parts = [];
+      let score = 0;
+      if (role) { parts.push(`Role: Act as a ${role}.`); score += 25; }
+      if (task) { parts.push(`Task: ${task}.`); score += 25; }
+      if (ctx) { parts.push(`Context: ${ctx}.`); score += 25; }
+      if (fmt) { parts.push(`Format: ${fmt}.`); score += 25; }
+      document.getElementById('pb-output').textContent = parts.length ? parts.join('\n') : 'Fill the 4 fields above to generate your ready-to-use prompt...';
+      const badge = document.getElementById('prompt-score-badge');
+      badge.textContent = `Score: ${score}/100`;
+      badge.className = score === 100
+        ? 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold'
+        : score >= 50 ? 'px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold' : 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-extrabold';
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('tab-quiz');
+      container.innerHTML = `
+        <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
+          <h2 class="text-base font-extrabold text-slate-900">🧠 Quick Knowledge Quiz</h2>
+          <p class="text-xs font-tamil text-slate-500 mt-0.5">சரியான பதிலைத் தேர்ந்தெடுத்து +15 XP பெறுங்கள்.</p>
+        </div>
+      ` + QUIZZES.map((item, idx) => {
+        const picked = state.quizAnswered[item.id];
+        const answered = picked !== undefined;
+        const isCorrect = picked === item.answer;
+        return `
+          <div class="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="text-sm font-bold font-tamil text-slate-900">${idx + 1}. ${item.q}</div>
+            <div class="space-y-2">
+              ${item.options.map((opt, oIdx) => {
+                let cls = 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800';
+                if (answered) {
+                  if (oIdx === item.answer) cls = 'bg-emerald-50 border-emerald-400 text-emerald-900';
+                  else if (oIdx === picked) cls = 'bg-rose-50 border-rose-400 text-rose-900';
+                }
+                return `<button type="button" data-quiz-id="${item.id}" data-opt-idx="${oIdx}" class="w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition ${cls}">${opt}</button>`;
+              }).join('')}
+            </div>
+            ${answered ? `<div class="rounded-xl p-3 text-xs font-tamil ${isCorrect ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-amber-50 text-amber-900 border border-amber-200'}"><strong>${isCorrect ? '✓ சரியான பதில்! (+15 XP)' : '💡 விளக்கம்:'}</strong> ${item.explain}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-quiz-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const qid = btn.dataset.quizId;
+          const oIdx = Number(btn.dataset.optIdx);
+          const item = QUIZZES.find((x) => x.id === qid);
+          const already = state.quizAnswered[qid] !== undefined;
+          state.quizAnswered[qid] = oIdx;
+          if (!already && item && oIdx === item.answer) { state.xp += 15; showToast('Correct answer! +15 XP 🎉'); }
+          saveState();
+          updateProgressUI();
+          renderQuiz();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION, AUTH & CERTIFICATE
+    // =========================================================================
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const isStore = mode === 'store';
+      document.getElementById('view-store').classList.toggle('hidden', !isStore);
+      document.getElementById('view-app').classList.toggle('hidden', isStore);
+      document.getElementById('bottom-nav').classList.toggle('hidden', isStore);
+      document.getElementById('btn-mode-store').className = isStore
+        ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition bg-brand-600 text-white shadow-sm'
+        : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+      document.getElementById('btn-mode-app').className = !isStore
+        ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition bg-brand-600 text-white shadow-sm'
+        : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+      saveState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      setViewMode('app');
+      ['courses', 'playground', 'quiz', 'certificate'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-brand-600 bg-brand-50 font-bold text-[11px] sm:text-xs transition'
+          : 'nav-btn flex flex-col items-center justify-center py-2 rounded-xl text-slate-500 hover:bg-slate-50 font-semibold text-[11px] sm:text-xs transition';
+      });
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isSignUp = mode === 'signup';
+      document.getElementById('auth-name-group').classList.toggle('hidden', !isSignUp);
+      document.getElementById('auth-tab-signin').className = !isSignUp ? 'py-2 rounded-lg text-xs font-extrabold bg-white text-brand-600 shadow-sm transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600';
+      document.getElementById('auth-tab-signup').className = isSignUp ? 'py-2 rounded-lg text-xs font-extrabold bg-white text-brand-600 shadow-sm transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600';
+      document.getElementById('btn-auth-submit').textContent = isSignUp ? 'Create Account & Send Code ➔' : 'Sign In with Email ➔';
+      document.getElementById('auth-step1-error').classList.add('hidden');
+    }
+
+    function openLoginModal() {
+      setAuthMode('signin');
+      document.getElementById('auth-step-1').classList.remove('hidden');
+      document.getElementById('auth-step-2').classList.add('hidden');
+      document.getElementById('auth-step1-error').classList.add('hidden');
+      document.getElementById('auth-step2-error').classList.add('hidden');
+      document.getElementById('auth-modal').classList.remove('hidden');
+    }
+
+    function closeLoginModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+    }
+
+    function showEmailOtpBanner(otp) {
+      document.getElementById('email-banner-otp-code').textContent = otp;
+      document.getElementById('email-otp-banner').classList.remove('hidden');
+      clearTimeout(showEmailOtpBanner._t);
+      showEmailOtpBanner._t = setTimeout(() => document.getElementById('email-otp-banner').classList.add('hidden'), 18000);
+    }
+
+    function handleAuthSubmit() {
+      const email = document.getElementById('auth-email-input').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password-input').value;
+      const fullName = document.getElementById('auth-full-name').value.trim();
+      const errEl = document.getElementById('auth-step1-error');
+
+      if (!isValidEmail(email)) {
+        errEl.textContent = 'Please enter a valid email address.';
+        return errEl.classList.remove('hidden');
+      }
+      if (password.length < 6) {
+        errEl.textContent = 'Password must be at least 6 characters.';
+        return errEl.classList.remove('hidden');
+      }
+      const accounts = getAccounts();
+      if (authMode === 'signup') {
+        if (fullName.length < 2) {
+          errEl.textContent = 'Please enter your full name.';
+          return errEl.classList.remove('hidden');
+        }
+        pendingAuth = { name: fullName, email, password };
+      } else {
+        const existing = accounts[email];
+        if (existing && existing.password !== password) {
+          errEl.textContent = 'Incorrect password for this email.';
+          return errEl.classList.remove('hidden');
+        }
+        pendingAuth = { name: existing ? existing.name : email.split('@')[0], email, password };
+      }
+
+      errEl.classList.add('hidden');
+      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('auth-otp-target').textContent = email;
+      document.getElementById('auth-otp-input').value = '';
+      document.getElementById('auth-step2-error').classList.add('hidden');
+      document.getElementById('auth-step-1').classList.add('hidden');
+      document.getElementById('auth-step-2').classList.remove('hidden');
+      showEmailOtpBanner(generatedOtp);
+      showToast(`Code sent to ${email}`);
+    }
+
+    function handleVerifyEmailOtp() {
+      const entered = document.getElementById('auth-otp-input').value.trim();
+      const errEl = document.getElementById('auth-step2-error');
+      if (!/^\d{6}$/.test(entered) || entered !== generatedOtp) {
+        errEl.textContent = 'Invalid 6-digit code.';
+        return errEl.classList.remove('hidden');
+      }
+      errEl.classList.add('hidden');
+      document.getElementById('email-otp-banner').classList.add('hidden');
+      saveAccount(pendingAuth.email, pendingAuth);
+      saveAuthUser({ name: pendingAuth.name, email: pendingAuth.email, isGuest: false, loggedInAt: new Date().toISOString() });
+      state = { viewMode: 'app', activeTab: 'courses', completedLessons: [], quizAnswered: {}, xp: 0, expandedLessonId: 'l1', toolCat: 'all' };
+      loadState();
+      document.getElementById('cert-input-name').value = currentUser.name;
+      syncCertificateCard();
+      updateProgressUI();
+      renderCourses();
+      renderQuiz();
+      closeLoginModal();
+      setTab(state.activeTab || 'courses');
+      showToast(`Welcome, ${currentUser.name}!`);
+    }
+
+    function openProfileModal() {
+      if (!currentUser) return openLoginModal();
+      document.getElementById('profile-avatar').textContent = getInitials(currentUser.name);
+      document.getElementById('profile-name').textContent = currentUser.name;
+      document.getElementById('profile-email').textContent = currentUser.isGuest ? 'Guest Demo Mode' : currentUser.email;
+      document.getElementById('profile-xp').textContent = `${state.xp} XP`;
+      document.getElementById('profile-lessons').textContent = `${state.completedLessons.length} / ${totalLessons}`;
+      document.getElementById('auth-profile-modal').classList.remove('hidden');
+    }
+
+    function formatCertDate(dateStr) {
+      if (!dateStr) return 'December 24, 2026';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function syncCertificateCard() {
+      document.getElementById('cert-card-name').textContent = (document.getElementById('cert-input-name').value || '').trim() || 'Student Name';
+      document.getElementById('cert-card-date').textContent = formatCertDate(document.getElementById('cert-input-date').value);
+      document.getElementById('cert-card-id').textContent = (document.getElementById('cert-input-id').value || '').trim().toUpperCase() || 'AI2K27-TMP-1001';
+    }
+
+    function setCertSubtab(subtab) {
+      const isMine = subtab === 'mine';
+      document.getElementById('cert-panel-mine').classList.toggle('hidden', !isMine);
+      document.getElementById('cert-panel-verify').classList.toggle('hidden', isMine);
+      document.getElementById('cert-subtab-mine').className = isMine ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-sm transition' : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600';
+      document.getElementById('cert-subtab-verify').className = !isMine ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-sm transition' : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600';
+    }
+
+    function init() {
+      loadAuthUser();
+      loadState();
+      updateAuthUI();
+      updateProgressUI();
+      renderCourses();
+      renderTools();
+      renderQuiz();
+
+      const now = new Date();
+      document.getElementById('cert-input-date').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      if (currentUser && !currentUser.isGuest) document.getElementById('cert-input-name').value = currentUser.name;
+      syncCertificateCard();
+
+      setTab(state.activeTab || 'courses');
+      if (state.viewMode === 'store') setViewMode('store');
+
+      document.getElementById('btn-mode-store').addEventListener('click', () => setViewMode('store'));
+      document.getElementById('btn-mode-app').addEventListener('click', () => setViewMode('app'));
+      document.getElementById('btn-header-logo').addEventListener('click', () => setViewMode('store'));
+      document.getElementById('btn-store-open').addEventListener('click', () => setTab('courses'));
+      document.getElementById('btn-store-email-login').addEventListener('click', openLoginModal);
+      document.getElementById('btn-header-auth').addEventListener('click', openProfileModal);
+
+      document.getElementById('btn-close-login-modal').addEventListener('click', closeLoginModal);
+      document.getElementById('auth-tab-signin').addEventListener('click', () => setAuthMode('signin'));
+      document.getElementById('auth-tab-signup').addEventListener('click', () => setAuthMode('signup'));
+      document.getElementById('btn-close-email-banner').addEventListener('click', () => document.getElementById('email-otp-banner').classList.add('hidden'));
+      document.getElementById('btn-autofill-email-otp').addEventListener('click', () => {
+        document.getElementById('auth-otp-input').value = generatedOtp;
+        document.getElementById('email-otp-banner').classList.add('hidden');
+        showToast('Code auto-filled!');
+      });
+      document.getElementById('btn-auth-submit').addEventListener('click', handleAuthSubmit);
+      document.getElementById('btn-auth-verify-otp').addEventListener('click', handleVerifyEmailOtp);
+      document.getElementById('btn-auth-resend-otp').addEventListener('click', () => {
+        generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
+        showEmailOtpBanner(generatedOtp);
+        showToast('New code sent!');
+      });
+      document.getElementById('btn-auth-back-step1').addEventListener('click', () => {
+        document.getElementById('auth-step-2').classList.add('hidden');
+        document.getElementById('auth-step-1').classList.remove('hidden');
+      });
+      document.getElementById('btn-auth-guest').addEventListener('click', () => {
+        saveAuthUser({ name: 'Guest Student', email: 'guest', isGuest: true, loggedInAt: new Date().toISOString() });
+        closeLoginModal();
+        setTab('courses');
+        showToast('Continuing as Guest (Demo).');
+      });
+
+      document.getElementById('btn-close-profile').addEventListener('click', () => document.getElementById('auth-profile-modal').classList.add('hidden'));
+      document.getElementById('btn-profile-switch').addEventListener('click', () => {
+        document.getElementById('auth-profile-modal').classList.add('hidden');
+        openLoginModal();
+      });
+      document.getElementById('btn-profile-logout').addEventListener('click', () => {
+        document.getElementById('auth-profile-modal').classList.add('hidden');
+        saveAuthUser(null);
+        setViewMode('store');
+        showToast('Signed out.');
+      });
+
+      document.getElementById('btn-about-toggle').addEventListener('click', () => {
+        const extra = document.getElementById('about-extra');
+        const arrow = document.getElementById('about-arrow');
+        const hidden = extra.classList.toggle('hidden');
+        arrow.style.transform = hidden ? 'rotate(0deg)' : 'rotate(90deg)';
+      });
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => setTab(btn.dataset.tab)));
+      document.querySelectorAll('.tool-cat-btn').forEach((btn) => btn.addEventListener('click', () => { state.toolCat = btn.dataset.cat; renderTools(); }));
+      ['pb-role', 'pb-task', 'pb-context', 'pb-format'].forEach((id) => document.getElementById(id).addEventListener('input', updatePromptBuilder));
+      document.getElementById('btn-pb-sample').addEventListener('click', () => {
+        document.getElementById('pb-role').value = 'Senior Tamil AI Mentor';
+        document.getElementById('pb-task').value = 'Create a 5-day beginner study plan for ChatGPT and Gemini';
+        document.getElementById('pb-context').value = 'I have 15 minutes per day and zero coding background';
+        document.getElementById('pb-format').value = 'Clean table with Tamil tips and one daily practice prompt';
+        updatePromptBuilder();
+        showToast('Sample loaded!');
+      });
+      document.getElementById('btn-pb-copy').addEventListener('click', () => copyText(document.getElementById('pb-output').textContent, 'Prompt copied!'));
+
+      document.getElementById('cert-subtab-mine').addEventListener('click', () => setCertSubtab('mine'));
+      document.getElementById('cert-subtab-verify').addEventListener('click', () => setCertSubtab('verify'));
+      ['cert-input-name', 'cert-input-date', 'cert-input-id'].forEach((id) => document.getElementById(id).addEventListener('input', syncCertificateCard));
+
+      document.getElementById('btn-cert-demo-unlock').addEventListener('click', () => {
+        setCertSubtab('mine');
+        document.getElementById('cert-input-name').value = 'Manzeer Ahamed';
+        syncCertificateCard();
+        showToast('Demo certificate unlocked!');
+      });
+
+      document.getElementById('btn-cert-register').addEventListener('click', () => {
+        const newId = `AI2K27-TMP-${Math.floor(1000 + Math.random() * 9000)}`;
+        document.getElementById('cert-input-id').value = newId;
+        saveCertToRegistry(newId, {
+          studentName: (document.getElementById('cert-input-name').value || '').trim() || 'Student Name',
+          date: formatCertDate(document.getElementById('cert-input-date').value),
+          issuer: 'tutor_manzeerpro',
+          founder: 'MHD_MANZEER'
+        });
+        syncCertificateCard();
+        showToast(`Registered ${newId}!`);
+      });
+
+      document.getElementById('btn-cert-print').addEventListener('click', () => window.print());
+
+      document.getElementById('btn-cert-png').addEventListener('click', async () => {
+        const card = document.getElementById('certificate-print-card');
+        const btn = document.getElementById('btn-cert-png');
+        const orig = btn.innerHTML;
+        btn.innerHTML = '⏳ Rendering...';
+        btn.disabled = true;
+        try {
+          const canvas = await html2canvas(card, { scale: 2.5, useCORS: true, backgroundColor: '#fcfaf4', logging: false });
+          const link = document.createElement('a');
+          const safeName = (document.getElementById('cert-input-name').value || 'Student').trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
+          link.download = `AI-2K27-Certificate-${safeName}.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('Certificate PNG downloaded!');
+        } catch {
+          showToast('PNG export failed — use Print / Save PDF.');
+        } finally {
+          btn.innerHTML = orig;
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('btn-verify-lookup').addEventListener('click', () => {
+        const query = (document.getElementById('verify-id-input').value || '').trim().toUpperCase();
+        const resultEl = document.getElementById('verify-result');
+        const rec = getCertRegistry()[query];
+        resultEl.classList.remove('hidden');
+        if (query && rec) {
+          resultEl.className = 'rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-950 space-y-1';
+          resultEl.innerHTML = `<div class="font-extrabold text-emerald-700">✓ Verified Certificate (${query})</div><div><strong>Student:</strong> ${rec.studentName}</div><div><strong>Date:</strong> ${rec.date}</div><div><strong>Issuer:</strong> ${rec.issuer} • <strong>Founder:</strong> ${rec.founder}</div>`;
+        } else {
+          resultEl.className = 'rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800 font-semibold';
+          resultEl.textContent = `No verified record found for "${query || 'empty'}".`;
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+<script>
+  const SHEET_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz-Hxwx5KgKDZgCOmE7MCZpQeCAZWnHMRe2My9aH3x7D6pvW4QAT6FdUeMrbLo4_fYG/exec';
+
+  function syncToGoogleSheet(payload) {
+    if (!SHEET_WEB_APP_URL) return;
+    fetch(SHEET_WEB_APP_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  }
+
+  function enforceMandatorySignIn() {
+    const user = JSON.parse(localStorage.getItem('ai2k27_current_user') || 'null');
+    const isValidUser = user && user.email && user.email !== 'guest';
+
+    const authModal = document.getElementById('auth-modal');
+    const closeBtn = document.getElementById('btn-close-login-modal');
+    const guestBtn = document.getElementById('btn-auth-guest');
+
+    if (!isValidUser) {
+      if (authModal) authModal.classList.remove('hidden');
+      if (closeBtn) closeBtn.style.display = 'none';
+      if (guestBtn) guestBtn.style.display = 'none';
+      return false;
+    }
+    return true;
+  }
+
+  function onUserSignedIn(user) {
+    localStorage.setItem('ai2k27_current_user', JSON.stringify(user));
+    syncToGoogleSheet({
+      type: 'signin',
+      email: user.email,
+      name: user.name,
+      xp: user.xp || 0,
+      progress: '0%'
+    });
+  }
+
+  function onLessonCompleted(user, moduleName, completedCount) {
+    syncToGoogleSheet({
+      type: 'course',
+      email: user.email,
+      name: user.name,
+      module: moduleName,
+      lessonsCompleted: completedCount,
+      timerStatus: 'Completed'
+    });
+  }
+
+  function onPlaygroundUsed(user, toolUsed, promptsBuilt, promptScore) {
+    syncToGoogleSheet({
+      type: 'playground',
+      email: user.email,
+      name: user.name,
+      toolUsed,
+      promptsBuilt,
+      promptScore
+    });
+  }
+
+  function onExamSubmitted(user, quickQuizScore, finalExamScore, attempts) {
+    syncToGoogleSheet({
+      type: 'quiz',
+      email: user.email,
+      name: user.name,
+      quickQuizScore,
+      finalExamScore,
+      attempts
+    });
+  }
+
+  function onCertificateClaimed(user, certId) {
+    syncToGoogleSheet({
+      type: 'certificate',
+      email: user.email,
+      name: user.name,
+      certId
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    enforceMandatorySignIn();
+  });
+</script>
+
+</body>
+</html>
