@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import html2canvas from 'html2canvas';
+import { useState } from 'react';
+import { downloadCertificatePng } from '../utils/certificateCanvas';
 import {
   ArrowRight,
   Award,
@@ -86,8 +86,6 @@ export function CertificateView({
     | { status: 'missing'; query: string }
   >({ status: 'idle' });
 
-  const cardRef = useRef<HTMLDivElement>(null);
-
   const lessonsReady = completedLessonsCount >= TOTAL_LESSONS;
   const examPassed = bestExamScore >= EXAM_PASS_SCORE;
   const isEligible = isCertificateEligible(
@@ -167,21 +165,19 @@ export function CertificateView({
       onNotify('Pass the Final Exam (8/10+) and complete all lessons to download PNG');
       return;
     }
-    if (!cardRef.current || isExporting) return;
+    if (isExporting) return;
     setIsExporting(true);
     try {
-      const canvas = await html2canvas(cardRef.current, {
-        scale: 2.2,
-        useCORS: true,
-        backgroundColor: '#fcfaf4',
-        logging: false,
+      const filename = `AI-2K27-Certificate-${sanitizeFilename(displayName)}.png`;
+      await downloadCertificatePng({
+        studentName: displayName,
+        completionDate: displayDate,
+        certificateId: displayId,
+        filename,
       });
-      const link = document.createElement('a');
-      link.download = `AI-2K27-Certificate-${sanitizeFilename(displayName)}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
       onNotify('Certificate PNG downloaded');
-    } catch {
+    } catch (err) {
+      console.error('Certificate PNG export failed:', err);
       onNotify('PNG export unavailable — use Print / Save PDF');
     } finally {
       setIsExporting(false);
@@ -473,7 +469,6 @@ export function CertificateView({
           <div className="w-full overflow-x-auto pb-2">
             <div
               id="certificate-print-card"
-              ref={cardRef}
               className="cert-paper relative w-full min-w-[760px] max-w-[880px] mx-auto aspect-[1.414/1] rounded-2xl shadow-lg overflow-hidden flex flex-col justify-between p-5"
               style={{
                 backgroundColor: '#fcfaf4',
